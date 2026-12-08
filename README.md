@@ -65,6 +65,7 @@ file:line evidence and a suggested fix. They never change your code or anything 
 | --- | --- |
 | `app-security-review` | Authorization and IDOR, injection, secrets, sessions, client IP spoofing, dependency risk |
 | `cve-review` | Known CVEs in dependencies, and software that will collect them: end-of-life runtimes and frameworks, old base images, unpinned or vendored code, no update process |
+| `cloudflare-abuse-review` | Scanners and bots behind Cloudflare: what your logs show reaching the origin, WAF custom rules, rate limits and challenges, tested against your real routes, with a rule pack to apply |
 | `pipeline-security-review` | CI/CD: workflow permissions, untrusted input, pinned actions, Dockerfiles, supply chain |
 | `infra-review` | Deploys, rollback, backups, monitoring and exposure on any platform (Railway, Cloudflare, VPS, Kubernetes, AWS, GCP, Azure) |
 | `performance-review` | N+1 queries, hot paths, blocking calls, caching, payload and bundle weight |
@@ -477,7 +478,7 @@ above). Start a new agent session afterwards.
 
 ## Skills
 
-RayStack is thirty-four skills. You only need `/raystack` (or `/rs`, the same thing shorter; or `/dev` to build and `/audit` to review); they call the rest.
+RayStack is thirty-five skills. You only need `/raystack` (or `/rs`, the same thing shorter; or `/dev` to build and `/audit` to review); they call the rest.
 
 | Skill | What it does |
 | --- | --- |
@@ -527,7 +528,7 @@ Or in a terminal:
 rm -rf ~/.raystack ~/.raystack-installs                 # then the checkout and its list
 ```
 
-`--uninstall` removes exactly the thirty-four RayStack skills and nothing else.
+`--uninstall` removes exactly the thirty-five RayStack skills and nothing else.
 
 ## Credits
 

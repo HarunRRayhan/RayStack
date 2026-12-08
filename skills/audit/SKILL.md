@@ -15,10 +15,10 @@ read-only.
 | `/audit <area>` (security, database, frontend, architecture, AWS cost...) | That review, step 2 skips the pick |
 | `/audit all` or `/audit <scan type>` | A scan: a set of reviews as one job (Scan below) |
 
-The fourteen reviews: `aws-billing-review`, `aws-security-review`, `aws-bottleneck-review`,
+The fifteen reviews: `aws-billing-review`, `aws-security-review`, `aws-bottleneck-review`,
 `infra-review`, `scaling-review`, `database-review`, `app-security-review`,
 `performance-review`, `pipeline-security-review`, `architecture-review`, `frontend-review`,
-`reliability-review`, `codebase-review`, `cve-review`. Read-only AWS access: `aws-readonly-setup`.
+`reliability-review`, `codebase-review`, `cve-review`, `cloudflare-abuse-review`. Read-only AWS access: `aws-readonly-setup`.
 
 ## 0. Scan or review
 
@@ -33,6 +33,7 @@ File names only. Never open `.env*` files (`.env.example`, `.env.sample`, `.env.
 names only and are fine), `*.tfstate*`, kubeconfigs or credential files.
 
 - `*.tf`, CDK (`cdk.json`), CloudFormation templates, `serverless.yml`: the AWS reviews.
+- A Cloudflare provider in IaC, `wrangler.toml`, `CF-Connecting-IP` or `Cf-Ipcountry` in code, or a site the user says is behind Cloudflare: `cloudflare-abuse-review` (also `infra-review`).
 - `railway*.json`, `wrangler.toml`, `Dockerfile`, `docker-compose*`, k8s manifests,
   `fly.toml`, `app.yaml`: `infra-review`.
 - `migrations/`, ORM config (Prisma, Drizzle, Django, Rails, Laravel), DB services in compose
@@ -52,7 +53,7 @@ Then read the user's words:
 - "slow page", "slow endpoint", "N+1": `performance-review`. "10x", "launch", "will it scale":
   `scaling-review`.
 - "security audit of my app", "IDOR", "XSS", "SQL injection": `app-security-review`. "CVE",
-  "vulnerable dependencies", "end of life", "known vulnerabilities": `cve-review`.
+  "vulnerable dependencies", "end of life", "known vulnerabilities": `cve-review`. "scanners", "WAF", "bot traffic", "block .env", "rate limit login", "Cloudflare rules": `cloudflare-abuse-review`.
 - "architecture", "CQRS", "MVC", "layers", "god class", "coupling": `architecture-review`.
   "frontend", "React", "Vue", "accessibility", "re-renders": `frontend-review`. "reliability",
   "availability", "uptime", "SLO", "retries", "failover": `reliability-review`. "code quality",
@@ -63,7 +64,7 @@ Then read the user's words:
 
 ## 2. Ask once
 
-If the user names or clearly means one of the thirteen reviews, skip the pick, but still ask the consent
+If the user names or clearly means one of the fifteen reviews, skip the pick, but still ask the consent
 question below if that review may make live calls.
 
 Otherwise make ONE call to the host agent's question tool (AskUserQuestion in Claude Code).
@@ -73,7 +74,7 @@ Use plain text only without such a tool. It allows up to 4 questions with up to 
 2. "Code reviews" (multi-select): `app-security-review`, `performance-review`,
    `architecture-review`, `codebase-review`, `frontend-review`, `cve-review`.
 3. "Platform reviews" (multi-select): `infra-review`, `scaling-review`, `database-review`,
-   `reliability-review`.
+   `reliability-review`, `cloudflare-abuse-review`.
 
    Over 4 in a group: drop reviews with no signals; still over, name the cut one for "Other".
 4. "Live access": read-only yes or no, and which profile, account, project or region. Outside a
