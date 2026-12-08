@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.4.0 (2026-12-08)
+
+- New `cloudflare-abuse-review`: for a site behind Cloudflare, reads your access logs (or a
+  Cloudflare analytics export) to show what scanners and bots send to the origin: `.env`, `.git`,
+  WordPress and `.php` probes, empty user agents, floods on login and forms. It checks which of those
+  an edge rule already stops (single GET probes, with consent), then writes a rule pack: custom WAF
+  rules and one rate limit, sized to your plan (Free allows 5 custom rules and 1 rate limit with a
+  10 second window). Every proposed rule is checked against your real routes and logs first, so a
+  rule that would have matched a real page, an API client or a webhook is rewritten or dropped. It
+  never copies a prefix like `/blog/` from someone else's rules, never lists AWS, Google or Azure
+  networks, and always exempts verified bots, webhooks, feeds and `/.well-known/`. Read-only: the
+  Cloudflare changes (a Rulesets API call that merges with your current rules, and a rollback line)
+  are listed for you to run. It joins the `security` and `infra` scans and `all`, and the router
+  picks it for "block scanners", "WAF rules" and "rate limit login". RayStack is now thirty-five skills.
+
 ## 1.3.0 (2026-11-06)
 
 - New `dev-refactor`: refactors a whole codebase, or one area, to the end without changing
