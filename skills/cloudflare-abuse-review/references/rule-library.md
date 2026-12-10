@@ -87,6 +87,13 @@ and not starts_with(http.request.uri.path, "/APP_API_PREFIX/")
 and not starts_with(http.request.uri.path, "/APP_WEBHOOK_PREFIX/")
 ```
 
+Before this one ships, list every caller you know that sends no user agent: uptime checks, cron jobs, a
+Cloudflare Worker's `fetch` (Workers send none unless the code sets one), and anything behind a proxy
+that strips the header. One zone's 15 minute health check was 680 of the 1,614 empty-agent requests in
+a week, and the challenge turned the monitor red within seven minutes. Either the monitor gets a user
+agent, or its path goes in the exemption above. Challenging it and finding out from the incident email
+is the wrong order.
+
 ## Rule 3: challenge commodity hosting networks (action: managed_challenge)
 
 ```

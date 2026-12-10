@@ -74,6 +74,12 @@ and the status in field 9; Caddy writes JSON.
 - **Empty user agent.** Rule library rule 2. Real browsers, feed readers and good bots send one.
   Finding when the logs show a steady count of `-` agents that reach pages. Exempt callers named in
   consent (partner servers, monitors) by path, not by turning the rule off.
+- **First, find out which empty agent is yours.** A flat cadence on one path is a monitor, not an
+  attacker. On one zone 680 of the 1,614 empty-agent requests were a 15 minute health check, and the
+  challenge rule turned it into a 403 at the first run after deploy: the worker went to `incident` and
+  emailed the owner every 15 minutes for 45 minutes. Cloudflare Workers `fetch` sends no `User-Agent`
+  unless the code sets one, so a monitor someone deployed on Workers is the likeliest culprit. Read
+  the monitoring system's status before you ship, not after it pages you.
 - **Do not match on a scripting UA name** (`curl`, `python-requests`, `Go-http-client`) unless the user
   confirms none of their own tooling uses it: CI, uptime checks and cron jobs usually do.
 
