@@ -126,6 +126,18 @@ bash "$INSTALL" --dir "$R" --uninstall >/dev/null 2>&1
 [ ! -e "$R/blog-draft" ] && pass "uninstall removes retired skills it installed" || fail "uninstall left retired skill"
 assert_eq "$(cat "$R/blog-cover/notes.txt")" mine "uninstall keeps foreign retired-name dir"
 
+# opt-in extras: out of a plain install, kept by later installs, removed by --uninstall
+X="$T/x"; mkdir -p "$X"; X=$(cd "$X" && pwd -P)
+bash "$INSTALL" --dir "$X" >/dev/null 2>&1
+[ ! -e "$X/humanize" ] && pass "plain install leaves the extra out" || fail "humanize installed by default"
+bash "$INSTALL" --dir "$X" --extra humanize >/dev/null 2>&1
+[ -f "$X/humanize/SKILL.md" ] && pass "--extra humanize installs it" || fail "--extra did not install humanize"
+bash "$INSTALL" --dir "$X" >/dev/null 2>&1
+[ -f "$X/humanize/SKILL.md" ] && pass "a later plain install keeps the extra" || fail "plain install removed the extra"
+bash "$INSTALL" --dir "$X" --extra nope >/dev/null 2>&1; assert_eq "$?" 1 "unknown --extra exits 1"
+bash "$INSTALL" --dir "$X" --uninstall >/dev/null 2>&1
+[ ! -e "$X/humanize" ] && pass "--uninstall removes the extra" || fail "--uninstall left the extra"
+
 # a foreign rs skill is skipped with a note; raystack itself still installs
 RS="$T/rs"; mkdir -p "$RS/rs"; RS=$(cd "$RS" && pwd -P); echo mine > "$RS/rs/notes.txt"
 err=$(bash "$INSTALL" --dir "$RS" 2>&1 >/dev/null); rc=$?

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `humanize` is back, as an opt-in. `install.sh --extra humanize` adds it to any target; a plain
+  install never does, a later install or `--update` keeps it, and `--uninstall` removes it. It was
+  dropped from the default set in 0.6.0 when RayStack narrowed to development and reviews, and the
+  installer deleted it on update, so anyone who wanted it had no way to keep it.
+- The opt-in copy carries a `.raystack-extra` marker, which the retired-skill cleanup now checks, so
+  `--extra humanize` survives the step that used to delete it.
+
 ## 1.4.0 (2026-12-08)
 
 - New `cloudflare-abuse-review`: for a site behind Cloudflare, reads your access logs (or a

@@ -11,12 +11,15 @@ done
 ROOT=$(cd "$(dirname "$self")" && pwd -P)
 # Skills earlier versions shipped; removed from the target only when RayStack installed them.
 RETIRED="blog blog-topics blog-draft humanize blog-cover"
+# Optional skills. They are in the repo but never installed by a plain install; ask with --extra.
+EXTRAS="humanize"
 SKILLS="raystack audit aws-billing-review aws-security-review aws-bottleneck-review infra-review scaling-review database-review app-security-review performance-review pipeline-security-review aws-readonly-setup principle-ship principle-smallest-change principle-ask-with-question-tool principle-secrets-layout local-verify dev dev-hub dev-research dev-prd dev-spec dev-plan dev-build dev-gaps dev-review dev-migrate dev-refactor architecture-review frontend-review reliability-review codebase-review cve-review cloudflare-abuse-review rs"
 
 usage() {
   cat <<'USAGE'
 Usage: install.sh [--agent all|<agent>|custom] [--dir <skills-dir>] [--project [<repo>]]
-                  [--link] [--uninstall] [--update] [--dry-run] [--yes] [--force] [-h|--help]
+                  [--link] [--uninstall] [--update] [--extra <name>]
+                  [--dry-run] [--yes] [--force] [-h|--help]
 
 Copies the thirty-five RayStack skills into an agent's skills directory (default agent: claude).
 Agents: claude codex cursor grok antigravity gemini copilot windsurf cline kiro roo kilo amp
@@ -27,10 +30,13 @@ clawdbot moltbot.
   --dir        skills directory; required with --agent custom, overrides the agent default
   --project    install into a repo (default: the current folder) for that agent, e.g.
                <repo>/.claude/skills, so everyone who clones the repo gets RayStack
+  --extra      also install an optional skill: humanize. A plain install never adds it, and
+               once it is installed a later update keeps it
   --update     pull the latest RayStack into this checkout, then reinstall every place
                this checkout installed to (global and project); other flags are ignored
   --link       symlink to this checkout instead of copying
-  --uninstall  remove exactly the thirty-five RayStack skills from the target
+  --uninstall  remove exactly the thirty-five RayStack skills, plus any --extra you installed,
+               from the target
   --dry-run    print what would happen, change nothing
   --force      also replace/remove same-named folders RayStack did not install
 Same-named folders without the .raystack-installed marker (or a link into this checkout)
@@ -41,7 +47,7 @@ USAGE
 die() { echo "install.sh: $*" >&2; exit 1; }
 
 all_args=("$@")
-agent=claude dir="" dir_set=0 link=0 uninstall=0 dry=0 force=0 skipped=0 project="" update=0 yes=0
+agent=claude dir="" dir_set=0 link=0 uninstall=0 dry=0 force=0 skipped=0 project="" update=0 yes=0 extras=""
 # Every target installed from this checkout, one per line: <dir><TAB><link 0|1>. --update reads it.
 REGISTRY=${RAYSTACK_REGISTRY:-$HOME/.raystack-installs}
 while [ $# -gt 0 ]; do
@@ -54,12 +60,18 @@ while [ $# -gt 0 ]; do
     --update) update=1; shift ;;
     --link) link=1; shift ;;
     --uninstall) uninstall=1; shift ;;
+    --extra) [ $# -ge 2 ] || die "--extra needs a value"; extras="$extras $2"; shift 2 ;;
     --dry-run) dry=1; shift ;;
     --force) force=1; shift ;;
     --yes|-y) yes=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; die "unknown argument: $1" ;;
   esac
+done
+
+for x in $extras; do
+  case " $EXTRAS " in *" $x "*) ;; *) die "unknown --extra: $x (known:$EXTRAS)" ;; esac
+  [ -f "$ROOT/skills/$x/SKILL.md" ] || die "missing source skill: $x"
 done
 
 # The marker names the checkout with ~ for $HOME, so a committed project install carries no home path.
@@ -80,8 +92,12 @@ if [ "$update" = 1 ]; then
       if [ -L "$d/raystack" ]; then [ "$(readlink "$d/raystack")" = "$ROOT/skills/raystack" ] || continue
       else grep -qxF -e "$src" -e "source=$ROOT" "$d/raystack/.raystack-installed" 2>/dev/null || continue; fi
       n=$((n + 1))
-      if [ "$l" = 1 ]; then RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" --link || rc=1
-      else RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" || rc=1; fi
+      keep=()
+      for x in $EXTRAS; do
+        if [ -f "$d/$x/.raystack-extra" ]; then keep+=(--extra "$x"); fi
+      done
+      if [ "$l" = 1 ]; then RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" --link ${keep[@]+"${keep[@]}"} || rc=1
+      else RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" ${keep[@]+"${keep[@]}"} || rc=1; fi
     done < "$REGISTRY"
   fi
   [ "$n" -gt 0 ] || RAYSTACK_QUIET=1 "$ROOT/install.sh" || rc=1  # nothing recorded yet: the default global install
@@ -223,7 +239,9 @@ run() { if [ "$dry" = 1 ]; then echo "[dry-run] $*"; else "$@"; fi; }
 # remove_retired: delete retired skills this tool installed; never touch foreign ones.
 remove_retired() {
   for s in $RETIRED; do
-    if { [ -e "$dir/$s" ] || [ -L "$dir/$s" ]; } && ours "$dir/$s" "$s"; then
+    # An opt-in copy (--extra) and a link into this checkout are not retired for this target.
+    if { [ -e "$dir/$s" ] || [ -L "$dir/$s" ]; } && ours "$dir/$s" "$s" \
+       && [ ! -f "$dir/$s/.raystack-extra" ] && [ ! -L "$dir/$s" ]; then
       echo "remove retired $dir/$s"
       run rm -rf "${dir:?}/${s:?}"
     fi
@@ -237,6 +255,13 @@ if [ "$uninstall" = 1 ]; then
       ! skip_foreign "$dir/$s" "$s" || continue
       echo "remove $dir/$s"
       run rm -rf "${dir:?}/${s:?}"
+    fi
+  done
+  for x in $EXTRAS; do
+    if { [ -e "$dir/$x" ] || [ -L "$dir/$x" ]; } && ours "$dir/$x" "$x" \
+       && { [ -f "$dir/$x/.raystack-extra" ] || [ -L "$dir/$x" ]; }; then
+      echo "remove $dir/$x"
+      run rm -rf "${dir:?}/${x:?}"
     fi
   done
   if [ "$dry" = 0 ] && [ -f "$REGISTRY" ]; then
@@ -273,6 +298,29 @@ for s in $SKILLS; do
     rm -rf "$tmp"
     cp -R "$ROOT/skills/$s" "$tmp" || { rm -rf "$tmp"; die "copy failed for $s"; }
     { cat "$ROOT/VERSION"; echo "$src"; } > "$tmp/.raystack-installed" || { rm -rf "$tmp"; die "marker failed for $s"; }
+  fi
+  rm -rf "$dest"
+  mv "$tmp" "$dest"
+done
+
+for x in $extras; do
+  dest="$dir/$x"
+  ! skip_foreign "$dest" "$x" || continue
+  if [ "$link" = 1 ]; then
+    echo "link $dest -> $ROOT/skills/$x"
+    if [ "$dry" = 1 ]; then echo "[dry-run] ln -s"; continue; fi
+    tmp="$stage/$x"
+    rm -rf "$tmp"
+    ln -s "$ROOT/skills/$x" "$tmp"
+  else
+    echo "copy $ROOT/skills/$x -> $dest"
+    if [ "$dry" = 1 ]; then echo "[dry-run] cp -R"; continue; fi
+    tmp="$stage/$x"
+    rm -rf "$tmp"
+    cp -R "$ROOT/skills/$x" "$tmp" || { rm -rf "$tmp"; die "copy failed for $x"; }
+    { cat "$ROOT/VERSION"; echo "$src"; } > "$tmp/.raystack-installed" || { rm -rf "$tmp"; die "marker failed for $x"; }
+    # Keeps an opt-in skill through later installs and --update, which skip retired removal.
+    : > "$tmp/.raystack-extra"
   fi
   rm -rf "$dest"
   mv "$tmp" "$dest"
