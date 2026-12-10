@@ -514,6 +514,19 @@ With `autoMerge` off (the default) the agent stops at green CI and asks before i
 `deployCheck` tells it how to confirm the deploy is live. A repo with no git remote is merged
 locally after you say yes.
 
+### Optional: `humanize`
+
+`humanize` rewrites AI-sounding prose so it reads like a person wrote it. It ships in the repo but
+not in the default install, because RayStack is about building and reviewing code:
+
+```sh
+~/.raystack/install.sh --extra humanize
+```
+
+It stays put through later installs and `--update`, and `--uninstall` removes it with the rest. Point
+it at a voice file (`.raystack/voice.md` in the repo, else `~/.raystack/voice.md`) and it matches that
+voice instead of the generic checklist.
+
 ## Uninstall
 
 ```text
