@@ -92,12 +92,12 @@ if [ "$update" = 1 ]; then
       if [ -L "$d/raystack" ]; then [ "$(readlink "$d/raystack")" = "$ROOT/skills/raystack" ] || continue
       else grep -qxF -e "$src" -e "source=$ROOT" "$d/raystack/.raystack-installed" 2>/dev/null || continue; fi
       n=$((n + 1))
-      keep=""
+      keep=()
       for x in $EXTRAS; do
-        if [ -f "$d/$x/.raystack-extra" ]; then keep="$keep --extra $x"; fi
+        if [ -f "$d/$x/.raystack-extra" ]; then keep+=(--extra "$x"); fi
       done
-      if [ "$l" = 1 ]; then RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" --link $keep || rc=1
-      else RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" $keep || rc=1; fi
+      if [ "$l" = 1 ]; then RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" --link ${keep[@]+"${keep[@]}"} || rc=1
+      else RAYSTACK_QUIET=1 "$ROOT/install.sh" --dir "$d" ${keep[@]+"${keep[@]}"} || rc=1; fi
     done < "$REGISTRY"
   fi
   [ "$n" -gt 0 ] || RAYSTACK_QUIET=1 "$ROOT/install.sh" || rc=1  # nothing recorded yet: the default global install
