@@ -17,7 +17,7 @@ was checked against.
 | Mitigation timeout | 10 s | up to 1 h | up to 1 day | up to 1 day |
 | Rate limit action | Block | Block, challenges | Block, challenges | Block, challenges, Log |
 
-Functions that work on every plan: `lower()`, `starts_with()`, `ends_with()`, `contains`, `in {...}`.
+Available on every plan: the functions `lower()`, `starts_with()` and `ends_with()`, and the operators `contains` and `in {...}`. `contains` is an operator: write `lower(http.request.uri.path) contains "/.env"`, never `contains(path, "/.env")`, which Cloudflare rejects.
 `cf.client.bot` (known bots) is available on every plan.
 
 ## Safety exemption (put it in every challenge rule)
@@ -232,8 +232,10 @@ Rollback: set `enabled` to false on the rule and `PUT` again, or turn the rule o
 
 If the repo has `cloudflare_ruleset` resources, offer the pack as code instead of a `PUT`. The user
 still reviews and applies it; the review never runs it. This shape passed `terraform validate` and
-`terraform test` in December 2026 (provider 5.x, mocked) and has not been applied to a live zone, so
-the first `plan` is the real check.
+`terraform test` in December 2026 (provider 5.x, mocked), then was planned and applied to a live Free-plan
+zone on 2026-12-10. Mocked tests only compare strings. The plan is where Cloudflare parses each
+expression: read the whole output for the warning "failed to make http request for the dry run", not
+just the `Plan:` line. That warning caught an invalid `contains(...)` call the tests had passed.
 
 ```hcl
 resource "cloudflare_ruleset" "abuse" {
