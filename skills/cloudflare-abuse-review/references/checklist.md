@@ -34,6 +34,17 @@ and the status in field 9; Caddy writes JSON.
 - **No logs at all.** Ask for the Cloudflare HTTP requests export, or give the user this GraphQL
   query for "Commands for you to run" (token with Analytics Read; last 24 hours on Free):
   `httpRequestsAdaptiveGroups(limit: 50, filter: {datetime_geq: "...", edgeResponseStatus: 404}, orderBy: [count_DESC]) { count dimensions { clientRequestPath clientRequestHTTPHost } }`.
+- **Reads without a token.** When the user is signed in to the dashboard on this machine, the same
+  API answers on `dash.cloudflare.com` with cookies alone: `GET /api/v4/zones/{zone}/rulesets/phases/...`
+  returns the phase, so the current rules can be read without asking for a token. GraphQL is the
+  exception: `/api/v4/graphql` wants the header `x-cross-site-security: dash`, and without it the
+  dashboard answers a 403 HTML page that looks like a block. Keep the session read-only; deploy
+  still goes to the user.
+- **What the Free plan will not read.** `clientAsn` and `clientASN` come back as an `authz` error
+  ("zone does not have access to the field"), so the traffic cannot be grouped by network, and
+  `firewallEventsAdaptiveGroups` is refused the same way, so rule hits are counted in Security,
+  Analytics, Events instead. Verified on a Free zone in December 2026. Say so under "Inputs used /
+  missing" rather than reporting an empty result as "no traffic from hosting networks".
 
 ## B. Scanner paths blocked at the edge
 
@@ -87,7 +98,9 @@ and the status in field 9; Caddy writes JSON.
   logs show sending abuse to those paths. Do not challenge a country on public reading pages. Tor traffic
   has the country code `T1`.
 - **Evidence for the ASN claim.** The logs do not carry ASNs. Ask for the Security Events export grouped
-  by ASN, or mark the rule `(unconfirmed)` and propose it as challenge-only.
+  by ASN, or mark the rule `(unconfirmed)` and propose it as challenge-only. On Free the ASN dimension
+  is not readable through GraphQL at all (see section A), so the rule can be proposed from the
+  pattern but never measured; say that in the report.
 
 ## F. The never-block list (the safety check)
 

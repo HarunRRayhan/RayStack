@@ -41,13 +41,14 @@ or (lower(http.request.uri.path) contains "/.aws")
 or (lower(http.request.uri.path) contains "/.ssh")
 or (lower(http.request.uri.path) contains "/.ds_store")
 or (lower(http.request.uri.path) contains "/.dev.vars")
-or (starts_with(lower(http.request.uri.path), "/wp-"))
-or (lower(http.request.uri.path) contains "/wp-admin")
-or (lower(http.request.uri.path) contains "/wp-content")
-or (lower(http.request.uri.path) contains "/wp-includes")
-or (lower(http.request.uri.path) contains "wp-config")
-or (lower(http.request.uri.path) contains "xmlrpc")
-or (lower(http.request.uri.path) contains "phpmyadmin")
+or (lower(http.request.uri.path) contains "/wp-admin/")
+or (lower(http.request.uri.path) contains "/wp-content/")
+or (lower(http.request.uri.path) contains "/wp-includes/")
+or (starts_with(lower(http.request.uri.path), "/wp-login"))
+or (starts_with(lower(http.request.uri.path), "/wp-config"))
+or (starts_with(lower(http.request.uri.path), "/wp-cron"))
+or (starts_with(lower(http.request.uri.path), "/xmlrpc"))
+or (starts_with(lower(http.request.uri.path), "/phpmyadmin"))
 or (lower(http.request.uri.path) contains "/vendor/phpunit")
 or (lower(http.request.uri.path) contains "/cgi-bin")
 or (ends_with(lower(http.request.uri.path), ".php"))
@@ -55,9 +56,12 @@ or (ends_with(lower(http.request.uri.path), ".php"))
 
 Notes: match whole path segments (a slash on both sides) or the start or end of the path, never a bare
 substring. `contains "wp-config"` or `contains "xmlrpc"` blocks a blog post slugged `wp-config-guide`;
-`contains "/wp-content/"` and `ends_with(".php")` do not. Keep `.php` only when no route of the app ends in `.php`. Keep the WordPress lines only when the app
-is not WordPress. `contains "wp-"` (without `/`) matches blog slugs such as `my-wp-cli-notes`: use the
-anchored forms above. Add `/backup`, `/old`, `/new`, `/test` prefixes only after checking the route list.
+`contains "/wp-content/"`, `starts_with("/xmlrpc")` and `ends_with(".php")` do not. This is why the
+directory probes keep a trailing slash and the file probes are anchored with `starts_with`. Keep `.php`
+only when no route of the app ends in `.php`. Keep the WordPress lines only when the app is not
+WordPress. `contains "wp-"` (without a slash) matches blog slugs such as `my-wp-cli-notes`, and
+`starts_with("/wp-")` blocks a real root page such as `/wp-hosting-guide`: use the anchored forms above.
+Add `/backup`, `/old`, `/new`, `/test` prefixes only after checking the route list.
 
 ## Rule 2: challenge empty user agents (action: managed_challenge)
 
