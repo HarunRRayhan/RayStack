@@ -28,30 +28,36 @@ and not starts_with(http.request.uri.path, "/APP_API_PREFIX/")
 and not starts_with(http.request.uri.path, "/APP_WEBHOOK_PREFIX/")
 and not starts_with(http.request.uri.path, "/.well-known/")
 and not starts_with(http.request.uri.path, "/cdn-cgi/")
-and not http.request.uri.path in {"/robots.txt" "/sitemap.xml" "/llms.txt" "/feed.xml"}
+and not http.request.uri.path in {"/robots.txt" "/sitemap.xml" "/llms.txt" "/feed" "/feed.xml" "/blog/feed.xml"}
 ```
+
+Check the feed paths against the app: many sites publish `/blog/feed.xml` and nothing at `/feed.xml`, so
+a set with only `/feed.xml` challenges the feed nobody notices is being requested until readers drop it.
 
 ## Rule 1: block scanner paths (action: block)
 
 ```
-(lower(http.request.uri.path) contains "/.env")
-or (lower(http.request.uri.path) contains "/.git")
-or (lower(http.request.uri.path) contains "/.svn")
-or (lower(http.request.uri.path) contains "/.aws")
-or (lower(http.request.uri.path) contains "/.ssh")
-or (lower(http.request.uri.path) contains "/.ds_store")
-or (lower(http.request.uri.path) contains "/.dev.vars")
-or (lower(http.request.uri.path) contains "/wp-admin/")
-or (lower(http.request.uri.path) contains "/wp-content/")
-or (lower(http.request.uri.path) contains "/wp-includes/")
-or (starts_with(lower(http.request.uri.path), "/wp-login"))
-or (starts_with(lower(http.request.uri.path), "/wp-config"))
-or (starts_with(lower(http.request.uri.path), "/wp-cron"))
-or (starts_with(lower(http.request.uri.path), "/xmlrpc"))
-or (starts_with(lower(http.request.uri.path), "/phpmyadmin"))
-or (lower(http.request.uri.path) contains "/vendor/phpunit")
-or (lower(http.request.uri.path) contains "/cgi-bin")
-or (ends_with(lower(http.request.uri.path), ".php"))
+(http.host in {"APP_HOST" "www.APP_HOST"})
+and (
+  (lower(http.request.uri.path) contains "/.env")
+  or (lower(http.request.uri.path) contains "/.git")
+  or (lower(http.request.uri.path) contains "/.svn")
+  or (lower(http.request.uri.path) contains "/.aws")
+  or (lower(http.request.uri.path) contains "/.ssh")
+  or (lower(http.request.uri.path) contains "/.ds_store")
+  or (lower(http.request.uri.path) contains "/.dev.vars")
+  or (lower(http.request.uri.path) contains "/wp-admin/")
+  or (lower(http.request.uri.path) contains "/wp-content/")
+  or (lower(http.request.uri.path) contains "/wp-includes/")
+  or (starts_with(lower(http.request.uri.path), "/wp-login"))
+  or (starts_with(lower(http.request.uri.path), "/wp-config"))
+  or (starts_with(lower(http.request.uri.path), "/wp-cron"))
+  or (starts_with(lower(http.request.uri.path), "/xmlrpc"))
+  or (starts_with(lower(http.request.uri.path), "/phpmyadmin"))
+  or (lower(http.request.uri.path) contains "/vendor/phpunit")
+  or (lower(http.request.uri.path) contains "/cgi-bin")
+  or (ends_with(lower(http.request.uri.path), ".php"))
+)
 ```
 
 Notes: match whole path segments (a slash on both sides) or the start or end of the path, never a bare
@@ -61,12 +67,17 @@ directory probes keep a trailing slash and the file probes are anchored with `st
 only when no route of the app ends in `.php`. Keep the WordPress lines only when the app is not
 WordPress. `contains "wp-"` (without a slash) matches blog slugs such as `my-wp-cli-notes`, and
 `starts_with("/wp-")` blocks a real root page such as `/wp-hosting-guide`: use the anchored forms above.
-Add `/backup`, `/old`, `/new`, `/test` prefixes only after checking the route list.
+Add `/backup`, `/old`, `/new`, `/test` prefixes only after checking the route list. Scope every rule to
+the site's own hostnames with `http.host in {...}`. A zone commonly serves more than the website: an
+`api.` host, a CDN host, a second app. A rule without it blocks `.php` on all of them, and the one that
+breaks will be the app nobody was thinking about.
 
 ## Rule 2: challenge empty user agents (action: managed_challenge)
 
 ```
-http.user_agent eq ""
+http.host in {"APP_HOST" "www.APP_HOST"}
+and http.user_agent eq ""
+and not cf.client.bot
 and not starts_with(http.request.uri.path, "/APP_API_PREFIX/")
 and not starts_with(http.request.uri.path, "/APP_WEBHOOK_PREFIX/")
 ```
@@ -107,7 +118,8 @@ their own tools on. Never add AWS (16509), Google Cloud (15169, 396982), Azure (
 ## Rule 4: challenge risky sources on sensitive paths (action: managed_challenge)
 
 ```
-(ip.src.country in {"T1" "COUNTRY_1" "COUNTRY_2"})
+http.host in {"APP_HOST" "www.APP_HOST"}
+and (ip.src.country in {"T1" "COUNTRY_1" "COUNTRY_2"})
 and (http.request.uri.path in {"/login" "/register" "/contact" "/subscribe" "/APP_FORM_PATH"}
      or starts_with(http.request.uri.path, "/passkeys/"))
 and not cf.client.bot
@@ -130,6 +142,11 @@ action: block
 ```
 
 Pro and above: counting period 60 s, 5 to 10 requests, action `managed_challenge`, a longer timeout.
+
+On Free the expression itself is narrower than the custom rules phase: `http.user_agent` is rejected,
+and so are `managed_challenge`, `challenge` and `js_challenge`, so the only usable shape is path and
+method with the Block action. A rule that counts bots by user agent has to live in the custom phase
+instead.
 
 ## Ownership
 
