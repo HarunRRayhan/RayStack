@@ -9,6 +9,12 @@ it to "Commands for you to run". Write a pattern with `[.]` for a literal dot, n
 Pick the form that matches the log. Combined log format (nginx, Apache) has the request in field 7
 and the status in field 9; Caddy writes JSON.
 
+- **How much of it is uncached.** This decides what the report is worth. Group the last week by
+  `cacheStatus` before you count a single scanner path. One zone showed `dynamic 48,374` against
+  `hit 9,239`, so three quarters of every request was a render the origin paid for, and the scanner
+  probes the rest of this checklist hunts were 5% of it. Blocking 5% of the traffic does nothing for
+  the bill. When `dynamic` dominates, say so first and send the cache work to `infra-review`.
+
 - **Status mix.** Evidence: `cut -d' ' -f9 ACCESS_LOG | sort | uniq -c | sort -rn | head -10`.
   JSON: `jq -r '.status' ACCESS_LOG | sort | uniq -c | sort -rn | head -10`.
 - **Top missing paths.** Evidence: `grep ' 404 ' ACCESS_LOG | cut -d' ' -f7 | sort | uniq -c | sort -rn | head -50`.
@@ -36,10 +42,12 @@ and the status in field 9; Caddy writes JSON.
   `httpRequestsAdaptiveGroups(limit: 50, filter: {datetime_geq: "...", edgeResponseStatus: 404}, orderBy: [count_DESC]) { count dimensions { clientRequestPath clientRequestHTTPHost } }`.
 - **Reads without a token.** When the user is signed in to the dashboard on this machine, the same
   API answers on `dash.cloudflare.com` with cookies alone: `GET /api/v4/zones/{zone}/rulesets/phases/...`
-  returns the phase, so the current rules can be read without asking for a token. GraphQL is the
-  exception: `/api/v4/graphql` wants the header `x-cross-site-security: dash`, and without it the
-  dashboard answers a 403 HTML page that looks like a block. Keep the session read-only; deploy
-  still goes to the user.
+  returns the phase, so the current rules can be read without asking for a token. `GET /api/v4/zones/{zone}/subscription`
+  returns `rate_plan.id` as `free`, `pro`, `business` or `enterprise`, so the plan question answers
+  itself and the rule pack is sized from the zone rather than from memory. GraphQL is the exception:
+  `/api/v4/graphql` wants the header `x-cross-site-security: dash`, and without it the dashboard
+  answers a 403 HTML page that looks like a block. Keep the session read-only; deploy still goes to
+  the user.
 - **What the Free plan will not read.** `clientAsn` and `clientASN` come back as an `authz` error
   ("zone does not have access to the field"), so the traffic cannot be grouped by network, and
   `firewallEventsAdaptiveGroups` is refused the same way, so rule hits are counted in Security,
@@ -125,9 +133,15 @@ Brief here; depth is `infra-review`.
 ## H. Account-level settings (from pasted exports)
 
 Only what the plan has. Ask for the read commands under "Commands for you to run".
-- Security level, Browser Integrity Check, challenge passage time, Bot Fight Mode (it cannot be skipped
-  by a rule on Free, so check API clients first), managed ruleset on or off, and whether any rule or
-  Page Rule duplicates another.
+- Security level, Browser Integrity Check, challenge passage time, managed ruleset on or off, and
+  whether any rule or Page Rule duplicates another.
+- Bot Fight Mode, when it is on. Cloudflare runs it outside the Ruleset Engine, so no custom rule,
+  Skip, Bypass or Allow action exempts a caller from it, and it is documented to challenge API and
+  mobile app traffic. A zone with a live API and Bot Fight Mode on has a bug waiting for the first
+  mobile build. It also forces JavaScript Detections on, which needs `/cdn-cgi/challenge-platform/`
+  allowed in the app's Content Security Policy; without that, the browser console shows the script
+  refused and the detections quietly do nothing. Turn it off in favour of the rules in the library,
+  or verify every API client and monitor against it first.
 - Rule order: skip and allow rules first, block rules next, challenges last.
 
 ## I. Verifying a deployed pack (for the user to run)

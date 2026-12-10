@@ -34,6 +34,11 @@ and not http.request.uri.path in {"/robots.txt" "/sitemap.xml" "/llms.txt" "/fee
 Check the feed paths against the app: many sites publish `/blog/feed.xml` and nothing at `/feed.xml`, so
 a set with only `/feed.xml` challenges the feed nobody notices is being requested until readers drop it.
 
+A challenge on a JSON or XHR endpoint does not protect it, it breaks it. Cloudflare's own documentation
+says a Challenge Page "fails when the browser expects a non-HTML response", so an API client gets an
+HTML box it cannot parse. Keep `/api/` out of challenge rules and, when an API really needs a gate, use
+Turnstile pre-clearance, which issues `cf_clearance` from a page the client renders as HTML.
+
 ## Rule 1: block scanner paths (action: block)
 
 ```
@@ -127,6 +132,37 @@ and not cf.client.bot
 
 Pick the countries from the logs, not from a list. `T1` is Tor.
 
+## Rule 5: challenge headless browsers (action: managed_challenge)
+
+A headless browser is nobody's visitor, and it is rarely a crawler worth keeping. On the site this rule
+came from, one `HeadlessChrome/159` client on a Linux host was the largest bucket of the week: 12,329
+requests, every public page rendered, plus every `_next` chunk.
+
+```
+http.host in {"APP_HOST" "www.APP_HOST"}
+and (lower(http.user_agent) contains "headless"
+     or lower(http.user_agent) contains "puppeteer"
+     or lower(http.user_agent) contains "playwright"
+     or lower(http.user_agent) contains "phantomjs")
+and <safety exemption>
+```
+
+`headless` alone covers `HeadlessChrome`, `HeadlessChrome/159` and `headless_shell`; the other three
+catch the frameworks by name. A Managed Challenge is a JavaScript test, so a headless browser that runs
+it can pass. Read the rule's matches a day after deploy, and switch to Block only if the origin still
+sees the traffic. Leave the API out of this rule: the same crawler often drives a real integration.
+
+## Rule 6: the one you do not write, the public API enumeration
+
+Crawlers find `/api/<collection>` and then walk every id under it. On the same week, a `node` client
+made 8,767 requests to `/api/bots` and about sixty `/api/bots/{id}` paths, all 200. A challenge would
+break the client and a block would delist the site from whatever directory sent it.
+
+Cache the collection and item GETs at the edge for a minute, and count them in the existing burst cap.
+When the one Free slot is already taken, extend that rule's expression with
+`starts_with(http.request.uri.path, "/api/")` rather than replacing it. This is a cost finding, not an
+abuse finding, so report it under "Est. $/mo" and hand the cache rule to `infra-review`.
+
 ## Rule R1: rate limit the endpoints that cost something (rate limiting rule)
 
 Free plan (one rule, per IP, 10 seconds, block for 10 seconds). Check first that the slot is free:
@@ -141,7 +177,17 @@ mitigation_timeout: 10
 action: block
 ```
 
-Pro and above: counting period 60 s, 5 to 10 requests, action `managed_challenge`, a longer timeout.
+Pro and above: counting period 60 s, 5 to 10 requests.
+
+On Pro and Business the counting period can go to 60 seconds and the action can be a challenge, but the
+duration still cannot be set. With a challenge action on Free, Pro or Business the rule always
+throttles, and an API caller has to send `mitigation_timeout: 0` or the API refuses it. Only Enterprise
+attaches a duration to a challenge.
+
+`requests_to_origin` is the dashboard's "Also apply rate limiting to cached assets", with the meaning
+flipped: `true` counts only requests that reach the origin. Leave the default when the rule is the only
+thing standing between the zone and a flood, because a cache in front keeps the counter at zero and
+passes every cache miss straight through.
 
 On Free the expression itself is narrower than the custom rules phase: `http.user_agent` is rejected,
 and so are `managed_challenge`, `challenge` and `js_challenge`, so the only usable shape is path and
