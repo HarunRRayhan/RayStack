@@ -17,7 +17,7 @@ was checked against.
 | Mitigation timeout | 10 s | up to 1 h | up to 1 day | up to 1 day |
 | Rate limit action | Block | Block, challenges | Block, challenges | Block, challenges, Log |
 
-Functions that work on every plan: `lower()`, `starts_with()`, `ends_with()`, `contains`, `in {...}`.
+Available on every plan: the functions `lower()`, `starts_with()` and `ends_with()`, and the operators `contains` and `in {...}`. `contains` is an operator: write `lower(http.request.uri.path) contains "/.env"`, never `contains(path, "/.env")`, which Cloudflare rejects.
 `cf.client.bot` (known bots) is available on every plan.
 
 ## Safety exemption (put it in every challenge rule)
@@ -227,3 +227,45 @@ The rate limiting phase is `http_ratelimit`. Each rule in the JSON has `action`,
 
 Rollback: set `enabled` to false on the rule and `PUT` again, or turn the rule off in the dashboard
 (Security > Security rules). A challenge or block shows in Security > Events as the rule's description.
+
+## Deploy as Terraform (when the zone is already managed with the Cloudflare provider)
+
+If the repo has `cloudflare_ruleset` resources, offer the pack as code instead of a `PUT`. The user
+still reviews and applies it; the review never runs it. This shape passed `terraform validate` and
+`terraform test` in December 2026 (provider 5.x, mocked), then was planned and applied to a live Free-plan
+zone on 2026-12-10. Mocked tests only compare strings. The plan is where Cloudflare parses each
+expression: read the whole output for the warning "failed to make http request for the dry run", not
+just the `Plan:` line. That warning caught an invalid `contains(...)` call the tests had passed.
+
+```hcl
+resource "cloudflare_ruleset" "abuse" {
+  count   = var.abuse_rules == "on" ? 1 : 0   # off by default: merging changes nothing
+  zone_id = var.cloudflare_zone_id
+  name    = "default"
+  kind    = "zone"
+  phase   = "http_request_firewall_custom"
+  rules = [
+    { ref = "abuse_scanner_paths", description = "abuse: scanner paths (Terraform)",
+      expression = "...", action = "block", enabled = true },
+    { ref = "abuse_empty_user_agent", description = "abuse: empty user agent (Terraform)",
+      expression = "...", action = "managed_challenge", enabled = true },
+  ]
+}
+```
+
+- Build the expressions from lists in `locals` (one test per line, `join(" or ", ...)`). They stay
+  readable and under the 4,096 character limit.
+- A zone has one entrypoint ruleset per phase, so the resource owns the whole phase. It drops any
+  rule that only exists in the dashboard, and the create should be refused when the phase already
+  has one (not seen against a live zone yet). Before the
+  switch goes on, read the phase (Deploy above), copy those rules into `rules` and import the entrypoint:
+  `terraform import 'module.x.cloudflare_ruleset.abuse[0]' zones/$ZONE_ID/$RULESET_ID`. The import
+  address needs the resource to exist, so run it with the switch on. Expect `0 to add, 1 to change` after.
+  No entrypoint (the read says it cannot find one): nothing to import, the plan shows `1 to add`.
+- Token: the Terraform token needs Zone WAF Edit, like the `PUT`. A token scoped to DNS and transform
+  rules should fail the apply with an authorization error, so say that in the report.
+- Test the expressions in `terraform test` (plan only, mocked provider): the action of each rule, the
+  `abuse: ` prefix, the exemption strings, the API host missing from the challenge rule, and no bare
+  `"/wp-"`, `"wp-config"` or `"xmlrpc"` substring test.
+- Rollback: set the switch to off and apply (the ruleset is destroyed and the phase empties). For an
+  immediate effect, disable one rule in the dashboard and fix the code afterwards.

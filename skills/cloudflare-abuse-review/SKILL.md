@@ -96,3 +96,15 @@ drops the ones not in the request.
 
 In chat, show the top 3 findings and the report path, then offer the PDF unless the router runs
 it (contract section 5).
+
+## 6. After the report: the guard is still on
+
+The read-only guard is a skill hook. In Claude Code it stayed on for the rest of the session after
+the report was written (December 2026). The usual follow-up, writing the rules as code and opening a
+PR, hit it: file writes and `git push` went through, but `gh pr create` and `docker run` (for a
+`terraform test`) were refused as "not on the read allow-list".
+
+When the user asks to deploy or open a PR, say once that the guard is still on. Write the files and
+commit, then use a tool that is not a Bash command, or tell the user to open a fresh session for the PR
+and the local checks. Don't hunt for a command shape the guard lets through. It is a seatbelt, and the
+user decides when the review is over.
