@@ -6,6 +6,11 @@
   install never does, a later install or `--update` keeps it, and `--uninstall` removes it. It was
   dropped from the default set in 0.6.0 when RayStack narrowed to development and reviews, and the
   installer deleted it on update, so anyone who wanted it had no way to keep it.
+- `humanize` can score text and check its own work. `scripts/score.py FILE...` counts em dashes,
+  corporate verbs, hedges, spelled-out forms and triads per 1,000 words and says `clean`, `judgment`
+  or `humanize`, so a batch of posts is edited only where it pays. `score.py --compare BEFORE AFTER`
+  fails when a rewrite changed frontmatter, code, tables, figures, links, headings tags or numbers.
+  From a pass over 41 posts where 13 needed work and the other 28 were already clean.
 - The opt-in copy carries a `.raystack-extra` marker, which the retired-skill cleanup now checks, so
   `--extra humanize` survives the step that used to delete it.
 
