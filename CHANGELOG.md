@@ -9,7 +9,7 @@
 - `humanize` can score text and check its own work. `scripts/score.py FILE...` counts em dashes,
   corporate verbs, hedges, spelled-out forms and triads per 1,000 words and says `clean`, `judgment`
   or `humanize`, so a batch of posts is edited only where it pays. `score.py --compare BEFORE AFTER`
-  fails when a rewrite changed frontmatter, code, tables, figures, links, headings tags or numbers.
+  fails when a rewrite changed frontmatter, code, tables, figures, links, headings or numbers.
   From a pass over 41 posts where 13 needed work and the other 28 were already clean.
 - The opt-in copy carries a `.raystack-extra` marker, which the retired-skill cleanup now checks, so
   `--extra humanize` survives the step that used to delete it.

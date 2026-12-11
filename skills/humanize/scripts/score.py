@@ -2,7 +2,7 @@
 """Score prose for AI tells, and check that a rewrite left the protected parts alone.
 
   score.py FILE...                  tells per 1,000 words, one line per file
-  score.py --compare BEFORE AFTER   exit 1 if code, links, figures, numbers or
+  score.py --compare BEFORE AFTER   exit 1 if code, links, figures, headings, numbers or
                                     frontmatter changed, or a new em dash appeared
 
 Reads Markdown or HTML posts (with or without frontmatter). Code blocks, inline code,
@@ -65,7 +65,7 @@ def protected_parts(text):
     parts["fenced code"] = re.findall(r"```.*?```", body, re.S)
     parts["links"] = re.findall(r"<a\b[^>]*>.*?</a>|\]\([^)]*\)", body, re.S)
     parts["images"] = re.findall(r"<img\b[^>]*>|!\[[^\]]*\]", body)
-    parts["heading tags"] = re.findall(r"<h[1-6][^>]*>", body)
+    parts["headings"] = re.findall(r"<h[1-6][^>]*>.*?</h[1-6]>", body, re.S) + re.findall(r"^#{1,6} .*$", body, re.M)
     kept = re.sub(PROTECTED, " ", body, flags=re.S)
     parts["numbers"] = sorted(collections.Counter(re.findall(r"\d[\d,.]*", kept)).items())
     return parts
