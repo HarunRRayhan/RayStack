@@ -527,6 +527,10 @@ It stays put through later installs and `--update`, and `--uninstall` removes it
 it at a voice file (`.raystack/voice.md` in the repo, else `~/.raystack/voice.md`) and it matches that
 voice instead of the generic checklist.
 
+`python3 ~/.claude/skills/humanize/scripts/score.py post.md` scores a file for AI tells before you edit
+it, and `score.py --compare before.md after.md` checks that the rewrite left code, links, figures, headings and
+numbers alone.
+
 ## Uninstall
 
 ```text
