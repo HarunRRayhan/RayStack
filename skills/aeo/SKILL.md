@@ -3,7 +3,7 @@ name: aeo
 description: Find the questions buyers ask AI, measure which pages AI answers cite, and fix the pages you control so your product is named and quoted. Use for "AEO", "AI answer engine optimization", "AI visibility", "get cited by ChatGPT", "which pages does AI cite", "why does ChatGPT recommend a competitor", "GEO", or "AI citations".
 metadata:
   license: MIT
-  version: 1.0.1
+  version: 1.0.2
   author: Harun R. Rayhan
 ---
 
@@ -37,6 +37,8 @@ You need about 50 that sound like someone about to buy. Use the sources you alre
 - **Competitor reviews**: the 1 and 2 star reviews on the review sites your category uses, read for what broke and what the buyer expected. Reading is fine; seeding reviews is not.
 - **A persona prompt**: "Act as a [buyer] about to buy [category]. List the questions you would ask an assistant first." Use it to fill gaps, and mark those questions as synthetic.
 
+With a Search Console export, `scripts/gsc-questions.mjs queries.csv` applies both filters and prints the two lists with impressions and clicks, highest first. It reads the CSV only, needs no key, and takes `--json` for a machine-readable copy.
+
 Rules that keep the set honest:
 
 - Freeze the set once chosen and keep the date. A moved set cannot be compared with the old one.
@@ -50,6 +52,7 @@ Rules that keep the set honest:
 - Ask each question 3 to 5 times. The cited list changes between runs.
 - Perplexity shows the sources it used; Copilot's sources are in the Bing AI Performance report. For the others, read the answer and its links, or use the vendor API and keep the citation fields.
 - Record one row per run: date, engine, question id, brands named (in order), every cited URL, and whether the answer recommended a product. Do not store the answer text beyond what you need to judge it.
+- Copy `references/citation-log.md` into the project and keep the run rows, the monthly summary and the Bing table there. One page, filled in, beats a long report.
 
 If there is no access to an engine (a login wall, a plan limit), mark it "not sampled" and say so in the report. Do not describe a guess as a sample.
 
@@ -122,6 +125,8 @@ Re-run the same frozen set every month. Report, with the date and the sample siz
 | Grounding queries | the Bing AI Performance list, when the owner can read it |
 
 Do not claim a lift before four weeks and a few hundred answers. One good answer is an anecdote.
+
+Fill `references/citation-log.md` as you go. It is the report: the run rows, the monthly summary, the Bing table and three lines on what the pattern says. Summarize from it; do not rewrite it in prose.
 
 ## Output
 
