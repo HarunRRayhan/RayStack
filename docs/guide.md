@@ -53,6 +53,10 @@ things you can do:
 | Review AWS cost, security or bottlenecks | `/audit my AWS bill` (or `AWS security`, `AWS bottlenecks`) |
 | Run several reviews as one job | `/audit all` or `/audit <type>` (see [Scans](#scans)) |
 | Let RayStack suggest reviews for this repo | `/audit` |
+| Check one page for on-page SEO and fix its structure | `/on-page` |
+| Rewrite page titles and meta descriptions | `/seo-title-optimization` |
+| Find orphan pages and add internal links | `/internal-linking` |
+| Refresh an old post | `/blog-refresher` |
 | Update RayStack to the latest release | `/raystack update` |
 
 With a plugin install, a single skill is `/raystack:<name>`, e.g. `/raystack:frontend-review`.
@@ -164,6 +168,19 @@ read-only profile.
 
 **Fixing findings.** Reviews never fix. To act on a report, ask RayStack to fix it
 (`/raystack fix the findings in reviews/...`). Fixes then go through the reviewed build flow.
+
+## Check a page for search
+
+Four skills for a site's own pages. Unlike the reviews, they edit files, so the review guard isn't on. Run them on a branch and end in a pull request you approve.
+
+| Skill | Use it for |
+| --- | --- |
+| `on-page` | One page or template: server-rendered HTML, indexability, title, H1, a direct lead, question headings, a real table. Fixes the structure it finds |
+| `seo-title-optimization` | Titles and meta descriptions. Uses your Search Console numbers when you have them, and says so when you don't |
+| `internal-linking` | Builds the link graph with a script, lists orphan pages and money pages with few inbound links, then adds contextual links from the posts that get traffic |
+| `blog-refresher` | One stale post: audit, gap analysis against what ranks, an approval step, then the rewrite |
+
+Your project's own rules come first. If the repo has a marketing or brand rules file, a weekly change budget or a ban on some kind of link, the skills read it and follow it. They don't invent numbers, prices, customers or reviews, and they don't buy or swap links. The statistics quoted inside the skills are the upstream author's, and RayStack hasn't checked them. The four are adapted from [Illyism/seo-skills](https://github.com/Illyism/seo-skills) (MIT).
 
 ## Scans
 

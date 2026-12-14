@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.5.0 (2026-12-14)
+
+- Four SEO skills, adapted from [Illyism/seo-skills](https://github.com/Illyism/seo-skills) (MIT,
+  commit a176fe3): `on-page` (technical and on-page check for one page, with the structural
+  fixes), `seo-title-optimization` (titles and meta descriptions by intent), `internal-linking`
+  (link graph script, orphan and money-page report, contextual links from pages that get traffic)
+  and `blog-refresher` (six-phase refresh of one post, approval before the rewrite). They're
+  standalone skills like `local-verify`. They edit files, so they work on a branch and end in a pull
+  request. A short note at the top of each puts your project's own marketing and brand rules first
+  and bans invented numbers and bought links. It also replaces the upstream wording that pointed at
+  one paid Search Console tool with "an export, the API or a tool you already have". The router
+  sends SEO, title, internal-link and post-refresh requests to them. RayStack is now thirty-nine
+  skills.
+
 ## 1.4.0 (2026-12-08)
 
 - New `cloudflare-abuse-review`: for a site behind Cloudflare, reads your access logs (or a
