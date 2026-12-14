@@ -478,7 +478,7 @@ above). Start a new agent session afterwards.
 
 ## Skills
 
-RayStack is thirty-five skills. You only need `/raystack` (or `/rs`, the same thing shorter; or `/dev` to build and `/audit` to review); they call the rest.
+RayStack is thirty-nine skills. You only need `/raystack` (or `/rs`, the same thing shorter; or `/dev` to build and `/audit` to review); they call the rest.
 
 | Skill | What it does |
 | --- | --- |
@@ -498,6 +498,10 @@ RayStack is thirty-five skills. You only need `/raystack` (or `/rs`, the same th
 | 14 reviews | See [What it does](#what-it-does) |
 | `aws-readonly-setup` | Creates a read-only AWS profile for the AWS reviews |
 | `local-verify` | Checks a user-facing change in a real local browser before it ships |
+| `on-page` | Technical and on-page SEO check for one page, then the structural fixes: server-rendered HTML, one H1, a direct lead, question headings, a real table |
+| `seo-title-optimization` | Audits and rewrites page titles and meta descriptions by search intent, with a before and after table |
+| `internal-linking` | Builds the site's link graph, finds orphan and under-linked pages, and routes contextual links from posts that get traffic to the pages that earn money |
+| `blog-refresher` | Six-phase refresh of one existing post against what ranks now, with an approval step before any rewrite |
 | `principle-ship` | Done means live: PR, self-review, green CI, merge, deploy confirmed |
 | `principle-smallest-change` | The smallest change that solves the whole task |
 | `principle-ask-with-question-tool` | Ask through the agent's question tool, recommended option first |
@@ -528,9 +532,11 @@ Or in a terminal:
 rm -rf ~/.raystack ~/.raystack-installs                 # then the checkout and its list
 ```
 
-`--uninstall` removes exactly the thirty-five RayStack skills and nothing else.
+`--uninstall` removes exactly the thirty-nine RayStack skills and nothing else.
 
 ## Credits
+
+The four SEO skills are separate from that: `on-page`, `seo-title-optimization`, `internal-linking` and `blog-refresher` are adapted copies of [Illyism/seo-skills](https://github.com/Illyism/seo-skills) (MIT, commit a176fe3). Each keeps its upstream author and source in the header. A short RayStack note on top puts your project's own rules first and drops the wording that pointed at one paid Search Console tool.
 
 RayStack borrows ideas from four skill packs:
 
