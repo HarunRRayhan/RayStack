@@ -55,6 +55,8 @@ Check every item against the primary search query:
 - **Sitewide `<nav>` vs. footer:** Keep core buyer-noun money pages (Products, Solutions, Features, key Tools/Templates) at click-depth 1 in `<header><nav>` with clean anchor text, strip off-topic or `noindex` URLs from `<nav>` so they do not dilute `siteFocusScore`/`siteRadius`, and park secondary `/vs/*` or long-tail links in the SSR `<footer>` without reusing identical anchor text across competing URLs.
 - **Internal links & off-page hook:** Link to related hub/comparison pages with descriptive anchors. Backlinks are not our lever: bought, swapped and directory links are barred by `rules.md`. Earn them with pages worth citing and spend the time on the internal graph instead.
 
+If the page is quoted by an AI answer but the brand is never named, that is the other half of the job: `aeo` covers which pages get cited and the naming fixes.
+
 ## Workflow
 
 1. **Inspect first:** Read the target route/component/MDX file and live HTML. When Search Console data is available (an export, the API, or a tool the user already has connected), read this URL's real impressions, CTR, average position and top queries before rewriting. With none, say so and ask for an export; do not guess. Do not guess whether a table or H2 already exists inside a child component.

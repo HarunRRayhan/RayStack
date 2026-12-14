@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0 (2026-12-14)
+
+- New `aeo`: find the questions buyers ask AI, sample the answers on the engines that matter, log which pages get cited, and fix the pages you control. It uses the two Search Console regexes (RE2) and Bing Webmaster Tools' AI Performance grounding queries to get real questions, keeps named, cited and recommended apart, and measures the same frozen set monthly. It samples by hand or through vendor APIs, never by scripting the consumer apps, and leaves listicle pitching, reviews, Reddit and video to the owner. RayStack's own, no upstream. It names the two shapes that matter (utilities and templates cited instead of buyer pages, or other people's listicles leading), says to put the product sentence on cited tools and calculators, and warns that a noindex page can still be cited before it drops out. It ships a no-dependency script that applies both Search Console filters to a CSV export, and a one-page citation log to fill each month. The router sends AEO and AI-citation requests to it, and it sits with the four SEO skills in the guide. RayStack is now forty skills.
+
 ## 1.5.0 (2026-12-14)
 
 - Four SEO skills, adapted from [Illyism/seo-skills](https://github.com/Illyism/seo-skills) (MIT,
