@@ -3,7 +3,7 @@ name: aeo
 description: Find the questions buyers ask AI, measure which pages AI answers cite, and fix the pages you control so your product is named and quoted. Use for "AEO", "AI answer engine optimization", "AI visibility", "get cited by ChatGPT", "which pages does AI cite", "why does ChatGPT recommend a competitor", "GEO", or "AI citations".
 metadata:
   license: MIT
-  version: 1.0.0
+  version: 1.0.1
   author: Harun R. Rayhan
 ---
 
@@ -67,10 +67,20 @@ Count how often each URL appears across all runs, then split the list into piles
 
 Keep the citation counts and the date. A page cited twice in 40 runs is a hint, not a result.
 
+### Read the shape, not just the ranking
+
+Two shapes mean two different jobs.
+
+- **Utilities and templates lead** (calculators, converters, city or "hosting in X" pages) while the buyer pages are not cited. The citations are accidental: the engine matched a page to a query, not to a buying decision. Do not delete the utilities. Give each cited one the same product sentence and one link into the product, then check next month whether the name starts appearing beside the citation.
+- **Other people's listicles and review pages lead.** That is an outreach problem, and outreach belongs to the owner. Keep the list, rank it, hand it over.
+
+A brand can be cited hundreds of times and named almost never. That gap is the finding to report, more than any single number.
+
 ## 5. Fix what you control
 
 - **Answer in the first two sentences.** Put the direct answer in the page title and the opening, before the story.
 - **One sentence about the product, word for word, everywhere.** The site, the GitHub org, the listing profiles and the docs use the same sentence. AI repeats whichever version it finds.
+- **Put that sentence on the pages that earn citations but sell nothing.** Tools, calculators, converters and templates are often the page an answer quotes. One honest sentence and one link into the product, no more.
 - **Real prices on a pricing page.** An assistant will quote a price whether or not you publish one. Publish yours so the quote is yours.
 - **Tables as real HTML text.** Never an image of a table. A model can quote a table it can read.
 - **A `/vs/` page for each real competitor, plus an alternatives page.** Say where the other product wins and open with "Pick them if / Pick us if". Honest pages get quoted; a page that ranks itself first and lists no flaws invites the reader to distrust it.
@@ -96,6 +106,7 @@ When an answer is wrong, find the page it cited. Fix your own page if the page i
 - `robots.txt` allows `Googlebot`, `Bingbot`, `OAI-SearchBot`, `PerplexityBot`, `GPTBot` and `ClaudeBot` for the pages you want cited. Blocking the search-behaviour crawlers keeps you out of the answers; blocking only the training crawlers does not.
 - Fetch the page with each bot's user agent and confirm a 200 with the text in the raw HTML. Agents do not run JavaScript for you.
 - Check the CDN and WAF. A rule that blocks "AI" or a broad user-agent match can remove the search crawlers too. On Cloudflare, AI Crawl Control blocks per crawler and writes a WAF rule, and its bot list is grouped by search, agent and training behaviour ([Cloudflare docs](https://developers.cloudflare.com/ai-crawl-control/)).
+- **Indexability and citations are not the same thing.** A `noindex` page can still be quoted for a while and then drops out. Before setting `noindex` on a page that earns AI citations or traffic, record the trade in the report. The decision belongs to the site owner, especially during a search recovery.
 - `llms.txt` is optional. No vendor documents reading it, so add it only if the project already has one.
 
 ## 8. Prove it, then report
